@@ -26,7 +26,9 @@ function updateReviewType() {
         reviewType.value = "confidential";
     }
 
-    const isConfidential = reviewType.value === "confidential";
+    reviewForm.action = isConfidential
+        ? "/submitConfidential"
+        : "/submitOpen";
 
     privacyNote.textContent = isConfidential
         ? "This is a confidential review. Your name will be hidden from the employee receiving the feedback."
@@ -36,10 +38,20 @@ function updateReviewType() {
         ? "Submit confidential review"
         : "Submit open review";
 }
+function handlePeriodChange() {
+    const selectedPeriod = periodSelect.options[periodSelect.selectedIndex];
+    if (selectedPeriod && selectedPeriod.value) {
+        reviewType.value =
+            selectedPeriod.dataset.confidential === "true"
+                ? "confidential"
+                : "open";
+    }
+    updateReviewType();
+}
 
 //Listen for dropdown changes 
 reviewType.addEventListener("change", updateReviewType);
-periodSelect.addEventListener("change", updateReviewType);
+periodSelect.addEventListener("change", handlePeriodChange);
 
 //Handle the form submission
 reviewForm.addEventListener("submit", async function (event) {
@@ -49,14 +61,6 @@ reviewForm.addEventListener("submit", async function (event) {
     }
 
     const isConfidential = reviewType.value === "confidential";
-
-    if (isConfidential) { 
-        showNotice(
-            "Confidential review form is ready, but it has not been saved.",
-            "warning"
-        );
-        return;
-    }
 
     statusInput.value = "Submitted";
     submitButton.disabled = true;
