@@ -16,7 +16,6 @@ app.secret_key = '123'
 app.register_blueprint(login_bp)   # /  and  /login
 app.register_blueprint(period_bp)  # /periods
 app.register_blueprint(submit_open_bp) # /submitOpen
-app.register_blueprint(submit_confidential_bp) # /submitConfidential
 app.register_blueprint(integrity_bp)  # /integrity
 
 if __name__ == '__main__':

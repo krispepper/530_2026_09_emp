@@ -41,7 +41,7 @@ class open_review:
             'WHERE reviewerID = %s '
             'AND employeeID = %s '
             'AND periodID = %s '
-            'AND reviewType = %s'
+            'AND reviewType = %s '
             'AND status = %s ',
             (reviewerID, employeeID, periodID, "open", "Submitted"))
 

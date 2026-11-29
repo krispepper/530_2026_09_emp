@@ -26,7 +26,7 @@ class confidential_review:
                     'VALUES (%s, %s, %s, %s, %s, %s, %s)',
                     (reviewerID, employeeID, periodID, "confidential", feedback, date.today(), "Submitted"))
             
-            return "Submitted"
+                return "Submitted"
         
         else:
             
@@ -40,9 +40,9 @@ class confidential_review:
             'SELECT reviewID '
             'FROM SubmitReview '
             'WHERE reviewerID = %s '
-            'AND employeeID = %s',
-            'AND periodID = %s'
-            'AND reviewType = %s'
+            'AND employeeID = %s '
+            'AND periodID = %s '
+            'AND reviewType = %s '
             'AND status = %s ',
             (reviewerID, employeeID, periodID, "confidential", "Submitted"))
 
@@ -66,7 +66,7 @@ class confidential_review:
             'SELECT reviewID, employeeID, periodID, feedback, submissionDate, status '
             'FROM SubmitReview '
             'WHERE employeeID = %s '
-            'AND reviewType = %s'
+            'AND reviewType = %s '
             'AND status = %s ',
             (employeeID, "confidential", "Submitted"))
 
