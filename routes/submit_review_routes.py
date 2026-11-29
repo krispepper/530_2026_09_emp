@@ -9,10 +9,10 @@ from models.employee import (get_employees, get_employeesID)
 from models.review_period import ReviewPeriod
 
 
-submit_open_bp = Blueprint('submit_open', __name__)
+submit_review_bp = Blueprint('submit_review', __name__)
 
 
-@submit_open_bp.route("/submit-reviews")
+@submit_review_bp.route("/submit-reviews")
 def openReview_page():
 
     employees = get_employees()
@@ -21,7 +21,7 @@ def openReview_page():
     return render_template("submit_review.html", employees = employees, periods = periods)
     
 
-@submit_open_bp.route("/submitOpen", methods = ['POST'])
+@submit_review_bp.route("/submitOpen", methods = ['POST'])
 def submitReview_page():
     
     reviewID = request.form['reviewID']
