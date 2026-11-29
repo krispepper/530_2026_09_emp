@@ -1,0 +1,82 @@
+@import url("dashboard.css");
+
+.feedback-panel {
+    margin-top: 25px;
+    padding: 22px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.feedback-panel h2 {
+    margin-bottom: 18px;
+    color: var(--text);
+}
+
+.feedback-panel form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+}
+
+.feedback-panel label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.feedback-panel select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--white);
+    color: var(--text);
+    font: inherit;
+}
+
+.feedback-card {
+    margin-top: 18px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.feedback-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.feedback-card h3 {
+    color: var(--text);
+    font-size: 16px;
+}
+
+.feedback-card p {
+    margin: 8px 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.feedback-content {
+    margin-top: 15px;
+    padding: 15px;
+    background: var(--teal-light);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.review-status {
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13px;
+}
