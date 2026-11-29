@@ -11,20 +11,20 @@ class confidential_review:
 
     # Submit an confidential review in full
     @staticmethod
-    def submit_confidential(reviewID, reviewerID, employeeID, feedback, status):
+    def submit_confidential(reviewID, reviewerID, employeeID, periodID, feedback, status):
         # If there is no reviewID then you can submit an confidnetial review
         if reviewID is None:
 
-            if confidential_review.duplicate_review(employeeID) == True:
+            if confidential_review.duplicate_review(reviewerID, employeeID, periodID) == True:
 
                 return "Duplicate reviews are not allowed"
 
             else:
 
                 Database.get_instance().execute(
-                    'INSERT INTO SubmitConfidentialReview (reviewerID, employeeID, feedback, submissionDate, status) '
-                    'VALUES (%s, %s, %s, %s, %s)',
-                    (reviewerID, employeeID, feedback, date.today(), "Submitted"))
+                    'INSERT INTO SubmitReview (reviewerID, employeeID, periodID, reviewType, feedback, submissionDate, status) '
+                    'VALUES (%s, %s, %s, %s, %s, %s, %s)',
+                    (reviewerID, employeeID, periodID, "Confidential", feedback, date.today(), "Submitted"))
             
             return "Submitted"
         
@@ -34,14 +34,17 @@ class confidential_review:
 
 
     @staticmethod
-    def duplicate_review(employeeID):
+    def duplicate_review(reviewerID, employeeID, periodID):
 
         query = Database.get_instance().query(
             'SELECT reviewID '
-            'FROM SubmitConfidentialReview '
-            'WHERE employeeID = %s '
+            'FROM SubmitReview '
+            'WHERE reviewerID = %s '
+            'AND employeeID = %s',
+            'AND periodID = %s'
+            'AND reviewType = %s'
             'AND status = %s ',
-            (employeeID, 'Submitted'))
+            (reviewerID, employeeID, periodID, "Confidential", "Submitted"))
 
         # Cannot return a string otherwise the databse doesnt know if its
         # A duplicate or not
@@ -60,11 +63,12 @@ class confidential_review:
     @staticmethod
     def hide_name(employeeID):
             query = Database.get_instance().query(
-            'SELECT reviewID, employeeID, feedback, submissionDate, status '
-            'FROM SubmitConfidentialReview '
+            'SELECT reviewID, employeeID, periodID, feedback, submissionDate, status '
+            'FROM SubmitReview '
             'WHERE employeeID = %s '
+            'AND reviewType = %s'
             'AND status = %s ',
-            (employeeID, 'Submitted'))
+            (employeeID, "Confidential", "Submitted"))
 
             return query
 

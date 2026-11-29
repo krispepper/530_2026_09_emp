@@ -9,21 +9,25 @@ from models.confidential_review import confidential_review
 
 submit_confidential_bp = Blueprint('submit_confidential', __name__)
 
+@submit_confidential_bp.route("/submit-reviews")
+def openReview_page():
+
+    employees = get_employees()
+    periods = ReviewPeriod.get_all()
+
+    return render_template("submit_review.html", employees = employees, periods = periods)
+
+
 @submit_confidential_bp.route("/submitConfidential", methods = ['POST'])
 def submitReview_page():
     
     reviewID = request.form['reviewID']
-    reviewerID = request.form['reviewerID']
-    employeeID = request.form['employeeID']
-    feedback = request.form['feedback']
-    status = request.form['status']
+    reviewerID = session.get('reviewerID')
 
-    periodID = request.form['periodID']
+    if reviewerID is None:
+        return "Please select your name on the login page first", 401
 
-    if reviewID == "":
-        reviewID = None
-
-    message = confidential_review.submit_confidential(reviewID, reviewerID, employeeID, feedback, "Submitted")
+    message = confidential_review.submit_confidential(reviewID, reviewerID, employeeID, periodID, feedback, "Submitted")
 
     return message
 
