@@ -25,6 +25,7 @@ function updateReviewType() {
     if (selectedPeriod && selectedPeriod.dataset.confidential === "true") {
         reviewType.value = "confidential";
     }
+     const isConfidential = reviewType.value === "confidential";
 
     reviewForm.action = isConfidential
         ? "/submitConfidential"
