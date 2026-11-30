@@ -49,3 +49,4 @@ def submitReview_page():
         message = confidential_review.submit_confidential(reviewID, reviewerID, employeeID, periodID, feedback, "Submitted")
         return message
 
+    return "Please choose an open or confidential review", 400
