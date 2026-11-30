@@ -50,13 +50,6 @@ reviewForm.addEventListener("submit", async function (event) {
 
     const isConfidential = reviewType.value === "confidential";
 
-    if (isConfidential) { 
-        showNotice(
-            "Confidential review form is ready, but it has not been saved.",
-            "warning"
-        );
-        return;
-    }
 
     statusInput.value = "Submitted";
     submitButton.disabled = true;
