@@ -22,9 +22,9 @@ class open_review:
             else:
 
                 Database.get_instance().execute(
-                'INSERT INTO SubmitOpenReview (reviewerID, employeeID, periodID, feedback, submissionDate, status) '
-                'VALUES (%s, %s, %s, %s, %s, %s)',
-                (reviewerID, employeeID, periodID, feedback, date.today(), "Submitted"))
+                'INSERT INTO SubmitReview (reviewerID, employeeID, periodID, reviewType, feedback, submissionDate, status) '
+                'VALUES (%s, %s, %s, %s, %s, %s, %s)',
+                (reviewerID, employeeID, periodID, "open", feedback, date.today(), "Submitted"))
                 
                 return "Submitted"
 
@@ -37,12 +37,13 @@ class open_review:
     def duplicate_review(reviewerID, employeeID, periodID):
             query = Database.get_instance().query(
             'SELECT reviewID '
-            'FROM SubmitOpenReview '
+            'FROM SubmitReview '
             'WHERE reviewerID = %s '
             'AND employeeID = %s '
             'AND periodID = %s '
+            'AND reviewType = %s '
             'AND status = %s ',
-            (reviewerID, employeeID, periodID, 'Submitted'))
+            (reviewerID, employeeID, periodID, "open", "Submitted"))
 
             # Cannot return a string otherwise the databse doesnt know if its
             # A duplicate or not

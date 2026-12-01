@@ -63,6 +63,7 @@ reviewForm.addEventListener("submit", async function (event) {
 
     const isConfidential = reviewType.value === "confidential";
 
+
     statusInput.value = "Submitted";
     submitButton.disabled = true;
     submitButton.textContent = "Submitting...";
