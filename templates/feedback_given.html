@@ -1,0 +1,69 @@
+<!--Purpose: This HTML template displays the feedback that the user has given to other employees. 
+             It includes a list of reviews with their details.
+     Author: Cynthia Luizia -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback I Gave</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='review_visibility.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">Employee Review Portal</div>
+        <a class="manage-link" href="/dashboard">← Back to dashboard</a>
+    </header>
+    <div class="layout">
+        <nav class="sidebar" aria-label="Main navigation">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/periods">Review periods</a>
+            <a href="/submit-reviews">Submit a review</a>
+            <a href="/employee-reviews">Submitted reviews</a>
+            <a class="active" href="/feedback-given">Feedback I Gave</a>
+        </nav>
+
+        <main>
+            <section class="welcome">
+                <div>
+                    <h1>Feedback I Gave</h1>
+                    <p class="subtitle">
+                        View the open and confidential reviews you have submitted.
+                    </p>
+                </div>
+            </section>
+
+            {% if reviews %}
+                <section class="visibility-list">
+                    {% for review in reviews %}
+                    <article class="visibility-card">
+                        <div class="visibility-card-header">
+                            <h3>{{ review.periodName or 'Performance Review' }}</h3>
+                            <span class="tag">{{ review.reviewType }}</span>
+                        </div>
+
+                        <p>
+                            <strong>Employee reviewed:</strong>
+                            {{ review.employeeName }}
+                        </p>
+
+                        <p>
+                            <strong>Submitted:</strong>
+                            {{ review.submissionDate }}
+                        </p>
+
+                        <div class="review-feedback">
+                            {{ review.feedback }}
+                        </div>
+                    </article>
+                    {% endfor %}
+                </section>
+            {% else %}
+                <div class="empty-state">
+                    You have not submitted any reviews yet.
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>

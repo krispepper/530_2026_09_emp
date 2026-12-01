@@ -1,0 +1,102 @@
+<!-- Purpose: This HTML template displays submitted performance reviews for a selected employee.
+     Author: Cynthia Luizia -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submitted Reviews</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='review_visibility.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">Employee Review Portal</div>
+        <a class="manage-link" href="/dashboard">← Back to dashboard</a>
+    </header>
+
+    <div class="layout">
+        <nav class="sidebar" aria-label="Main navigation">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/periods">Review periods</a>
+            <a href="/submit-reviews">Submit a review</a>
+            <a class="active" href="/employee-reviews">Submitted reviews</a>
+            <a href="/feedback-given">Feedback I Gave</a>
+        </nav>
+
+        <main>
+            <section class="welcome">
+                <div>
+                    <h1>Submitted Reviews</h1>
+                    <p class="subtitle">
+                        View submitted performance reviews for an employee.
+                        Confidential reviewers remain anonymous.
+                    </p>
+                </div>
+            </section>
+
+            <section class="visibility-panel">
+                <h2>Select an employee</h2>
+                <form method="GET" action="/employee-reviews" class="employee-filter">
+                    <label for="employeeID">Employee</label>
+                    <select id="employeeID" name="employeeID" required>
+                        <option value="">Select an employee</option>
+                        {% for employee in employees %}
+                        <option value="{{ employee.employeeID }}"
+                            {% if selected_employee|string == employee.employeeID|string %}selected{% endif %}>
+                            {{ employee.firstName }} {{ employee.lastName }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button class="review-action" type="submit">View reviews</button>
+                </form>
+            </section>
+
+            {% if selected_employee %}
+                <div class="section-heading">
+                    <h2>Review history</h2>
+                </div>
+
+                {% if reviews %}
+                    <section class="visibility-list">
+                        {% for review in reviews %}
+                        <article class="visibility-card">
+                            <div class="visibility-card-header">
+                                <h3>{{ review.periodName or 'Performance Review' }}</h3>
+                                <span class="tag">{{ review.reviewType }}</span>
+                            </div>
+
+                            <p>
+                                <strong>Reviewer:</strong>
+                                {% if review.reviewType|lower == 'confidential' %}
+                                    Anonymous
+                                {% else %}
+                                    {{ review.reviewerName }}
+                                {% endif %}
+                            </p>
+
+                            <p>
+                                <strong>Submitted:</strong>
+                                {{ review.submissionDate }}
+                            </p>
+
+                            <div class="review-feedback">
+                                {{ review.feedback }}
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </section>
+                {% else %}
+                    <div class="empty-state">
+                        No submitted reviews were found for this employee.
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="empty-state">
+                    Select an employee to view their submitted reviews.
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>
