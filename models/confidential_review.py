@@ -26,7 +26,7 @@ class confidential_review:
                     'VALUES (%s, %s, %s, %s, %s, %s, %s)',
                     (reviewerID, employeeID, periodID, 'confidential', feedback, date.today(), 'Submitted'))
             
-            return "Submitted"
+                return "Submitted"
         
         else:
             
