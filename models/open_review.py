@@ -24,7 +24,7 @@ class open_review:
                 Database.get_instance().execute(
                 'INSERT INTO SubmitReview (reviewerID, employeeID, periodID, reviewType, feedback, submissionDate, status) '
                 'VALUES (%s, %s, %s, %s, %s, %s, %s)',
-                (reviewerID, employeeID, periodID, "open", feedback, date.today(), "Submitted"))
+                (reviewerID, employeeID, periodID, 'open', feedback, date.today(), 'Submitted'))
                 
                 return "Submitted"
 
@@ -43,7 +43,7 @@ class open_review:
             'AND periodID = %s '
             'AND reviewType = %s '
             'AND status = %s ',
-            (reviewerID, employeeID, periodID, "open", "Submitted"))
+            (reviewerID, employeeID, periodID, 'open', 'Submitted'))
 
             # Cannot return a string otherwise the databse doesnt know if its
             # A duplicate or not

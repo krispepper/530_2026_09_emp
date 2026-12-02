@@ -7,6 +7,7 @@ from routes.login_routes import login_bp
 from routes.period_routes import period_bp
 from routes.submit_review_routes import submit_review_bp
 from routes.integrity_routes import integrity_bp
+from routes.feedback_routes import feedback_bp
 
 load_dotenv()
 
@@ -16,6 +17,7 @@ app.register_blueprint(login_bp)   # /  and  /login
 app.register_blueprint(period_bp)  # /periods
 app.register_blueprint(submit_review_bp) # /submitOpen
 app.register_blueprint(integrity_bp)  # /integrity
+app.register_blueprint(feedback_bp)  # /feedback
 
 if __name__ == '__main__':
     app.run(debug=True, port=int(os.environ.get('PORT', 5001)))
