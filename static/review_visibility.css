@@ -1,0 +1,106 @@
+/* Purpose: Styles for the feedback_given.html and employee_reviews.html template
+   Author: Cynthia Luizia */
+
+@import url("dashboard.css");
+
+.visibility-panel {
+    margin-top: 10px;
+    padding: 22px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.visibility-panel h2 {
+    margin-bottom: 18px;
+}
+
+.employee-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 420px;
+}
+
+.employee-filter label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.employee-filter select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--white);
+    color: var(--text);
+    font: inherit;
+}
+
+.employee-filter select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px var(--teal-light);
+}
+
+.visibility-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+}
+
+.visibility-card {
+    padding: 22px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.visibility-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.visibility-card h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.visibility-card p {
+    margin: 8px 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.review-feedback {
+    margin-top: 15px;
+    padding: 15px;
+    background: var(--teal-light);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+    .employee-filter {
+        max-width: 100%;
+    }
+
+    .visibility-list {
+        grid-template-columns: 1fr;
+    }
+
+    .visibility-card-header {
+        align-items: flex-start;
+    }
+}

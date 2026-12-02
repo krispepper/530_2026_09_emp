@@ -1,0 +1,125 @@
+<!-- Purpose: Displays the performance feedback received by the user.
+     It includes a form to select a review period and shows the feedback for that period.
+     Author: Cynthia Luizia -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Feedback</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='feedback.css') }}">
+</head>
+
+<body>
+
+<!-- Top navigation bar -->
+<header class="topbar">
+    <div class="brand">Employee Review Portal</div>
+    <a class="manage-link" href="/dashboard">← Back to dashboard</a>
+</header>
+
+<div class="layout">
+    <!-- Sidebar navigation -->
+    <nav class="sidebar" aria-label="Main navigation">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/periods">Review periods</a>
+        <a class="active" href="/feedback">My feedback</a>
+        <a href="/submit-reviews">Submit a review</a>
+        <a href="/employee-reviews">Submitted reviews</a>
+        <a href="/feedback-given">Feedback I Gave</a>
+    </nav>
+    <main>
+        <section class="welcome">
+            <div>
+                <h1>My Performance Feedback</h1>
+                <p class="subtitle">
+                    View the open and confidential feedback you have received.
+                </p>
+            </div>
+        </section>
+
+        <!-- Review periods selection -->
+        <section class="feedback-panel">
+            <h2>Review periods</h2>
+            {% if periods %}
+
+            <form method="GET" action="/feedback">
+                <label for="periodID">Select a review period</label>
+
+                <select id="periodID" name="periodID" required>
+                    {% for period in periods %}
+                    <option value="{{ period.period_id }}"
+                        {% if selected_period == period.period_id|string %}
+                            selected
+                        {% endif %}>
+                        {{ period.period_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="review-action">
+                    View feedback
+                </button>
+            </form>
+
+            {% else %}
+                <p>No review periods are available.</p>
+            {% endif %}
+
+        </section>
+        <!-- Feedback display -->
+        <section class="feedback-panel">
+            <h2>Feedback received</h2>
+            {% if selected_period %}
+                {% if feedback %}
+                    {% for review in feedback %}
+                    <article class="feedback-card">
+                        <div class="feedback-card-header">
+                            <h3>Performance Review</h3>
+                            <!-- Display the review type (open or confidential) -->
+                            <span class="tag">
+                                {{ review.reviewType }}
+                            </span>
+                        </div>
+                        <p>
+                            <strong>Reviewer:</strong>
+                            {% if review.reviewType|lower == 'confidential' %}
+                                Anonymous
+                            {% else %}
+                                {{ review.reviewerName }}
+                            {% endif %}
+                        </p>
+                        <!-- Display the submission date of the review -->
+                        <p>
+                            <strong>Submitted:</strong>
+                            {{ review.submissionDate }}
+                        </p>
+
+                        {% if review.status|lower == 'in progress' %}
+                            <p class="review-status">Review in progress</p>
+                        {% endif %}
+                        
+                        <!-- Display the feedback content -->
+                        <div class="feedback-content">
+                            {{ review.feedback }}
+                        </div>
+                    </article>
+                    {% endfor %}
+
+                {% else %}
+                    <p>No feedback was received</p>
+                {% endif %}
+
+            {% else %}
+                <p>Select a review period to view your feedback.</p>
+            {% endif %}
+
+        </section>
+    </main>
+</div>
+
+</body>
+</html>
