@@ -4,11 +4,7 @@
 import hashlib
 from models.db import Database
 
-# Review type -> table that holds it
-REVIEW_TABLES = {
-    'Open': 'SubmitOpenReview',
-    'Confidential': 'SubmitConfidentialReview',
-}
+REVIEW_TYPE_NAMES = {'open': 'Open', 'confidential': 'Confidential'}
 
 VERIFIED = 'Verified'
 TAMPERED = 'Tampered'
@@ -30,15 +26,13 @@ class ReviewIntegrity:
     @staticmethod
     def _submitted_reviews():
         """Returns: list of dicts for every submitted review, with a reviewType key added."""
-        db = Database.get_instance()
-        reviews = []
-        for review_type, table in REVIEW_TABLES.items():
-            rows = db.query(f'SELECT reviewID, reviewerID, employeeID, feedback, submissionDate '
-                            f'FROM {table} WHERE status = %s', ('Submitted',))
-            for row in rows:
-                row['reviewType'] = review_type
-                reviews.append(row)
-        return reviews
+        rows = Database.get_instance().query(
+            'SELECT reviewID, reviewerID, employeeID, feedback, submissionDate, reviewType '
+            'FROM SubmitReview WHERE status = %s', ('Submitted',))
+        for row in rows:
+            raw_type = str(row['reviewType']).lower()
+            row['reviewType'] = REVIEW_TYPE_NAMES.get(raw_type, raw_type.title())
+        return rows
 
     @staticmethod
     def _fingerprints():

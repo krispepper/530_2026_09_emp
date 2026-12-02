@@ -58,34 +58,31 @@
                 </div>
 
                 {% if reviews %}
-                    <section class="visibility-list">
+                    <section class="visibility-panel">
+                        <h2>Submitted reviews</h2>
+                        <ul>
                         {% for review in reviews %}
-                        <article class="visibility-card">
-                            <div class="visibility-card-header">
-                                <h3>{{ review.periodName or 'Performance Review' }}</h3>
-                                <span class="tag">{{ review.reviewType }}</span>
-                            </div>
-
-                            <p>
-                                <strong>Reviewer:</strong>
-                                {% if review.reviewType|lower == 'confidential' %}
-                                    Anonymous
-                                {% else %}
-                                    {{ review.reviewerName }}
-                                {% endif %}
-                            </p>
-
-                            <p>
-                                <strong>Submitted:</strong>
-                                {{ review.submissionDate }}
-                            </p>
-
-                            <div class="review-feedback">
-                                {{ review.feedback }}
-                            </div>
-                        </article>
+                            <li>
+                                <a href="{{ url_for('feedback.employee_reviews', employeeID=selected_employee, reviewID=review.reviewID) }}">
+                                    {{ review.periodName or 'Performance Review' }} — {{ review.reviewType }} — {{ review.submissionDate }}
+                                </a>
+                                (Reviewer: {{ review.reviewerName }})
+                            </li>
                         {% endfor %}
+                        </ul>
                     </section>
+                    {% if selected_review %}
+                    <article class="visibility-card">
+                        <div class="visibility-card-header">
+                            <h2>{{ selected_review.periodName or 'Performance Review' }}</h2>
+                            <span class="tag">{{ selected_review.reviewType }}</span>
+                        </div>
+                        <p><strong>Employee:</strong> {{ selected_review.employeeName }}</p>
+                        <p><strong>Reviewer:</strong> {{ selected_review.reviewerName }}</p>
+                        <p><strong>Submitted:</strong> {{ selected_review.submissionDate }}</p>
+                        <div class="review-feedback">{{ selected_review.feedback }}</div>
+                    </article>
+                    {% endif %}
                 {% else %}
                     <div class="empty-state">
                         No submitted reviews were found for this employee.
