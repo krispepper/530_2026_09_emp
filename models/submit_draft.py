@@ -1,3 +1,8 @@
+# Author: Branson Jamanram
+# Description: Uses two functions that allow the user to edit a draft and submit it
+# Or save the draft and edit it later
+
+
 from datetime import date
 from models.db import Database
 
@@ -21,7 +26,7 @@ class submit_draft:
 
     # Allows the user to save the review as a draft
     @staticmethod
-    def save_draft(reviewID, feedback, status):
+    def save_draft(reviewID, feedback, periodID, status):
         if reviewID is not None and status == "In Progress":
             Database.get_instance().execute(
                 'UPDATE SubmitReview '
