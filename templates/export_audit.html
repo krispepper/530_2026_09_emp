@@ -1,0 +1,77 @@
+<!-- Purpose: "Export review audit" page - an Auditor picks one, several or all employees and
+     downloads their review audit as one JSON file.
+     Author: Maaz Majeed -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export Review Audit</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='review_visibility.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='export_audit.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">Employee Review Portal</div>
+        <a class="manage-link" href="/dashboard">← Back to dashboard</a>
+    </header>
+    <div class="layout">
+        <nav class="sidebar" aria-label="Main navigation">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/periods">Review periods</a>
+            <a href="/employee-reviews">Submitted reviews</a>
+            <a href="/integrity">Integrity check</a>
+            <a class="active" href="/export-audit">Export review audit</a>
+        </nav>
+
+        <main>
+            <section class="welcome">
+                <div>
+                    <h1>Export review audit</h1>
+                    <p class="subtitle">
+                        Download the submitted reviews of one, selected or all employees as one JSON file.
+                    </p>
+                </div>
+            </section>
+
+            {% if error %}
+                <p class="export-error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <section class="visibility-panel">
+                <form method="POST" action="/export-audit">
+                    <h2>Select employees</h2>
+                    {% if employees %}
+                        <ul class="export-list">
+                            {% for person in employees %}
+                            <li>
+                                <label>
+                                    <input type="checkbox" name="employeeID" value="{{ person.employeeID }}"
+                                        {% if person.employeeID|string in selected %}checked{% endif %}>
+                                    {{ person.firstName }} {{ person.lastName }}
+                                    <span class="export-role">{{ person.role }}</span>
+                                </label>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No employees found.</p>
+                    {% endif %}
+                    <div class="export-actions">
+                        <button type="submit" name="scope" value="selected" class="review-action">Export selected</button>
+                        <button type="submit" name="scope" value="all" class="review-action">Export all employees</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="feedback-panel">
+                <h2>What the file contains</h2>
+                <p>Each employee's submitted reviews with the review period, reviewer, date and the
+                   integrity check result (Verified or Tampered). Drafts are never exported.</p>
+                <p>Confidential reviews show the reviewer as "Anonymous".</p>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
