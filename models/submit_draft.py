@@ -1,5 +1,5 @@
 # Author: Branson Jamanram
-# Description: Uses two functions that allow the user to edit a draft and submit it
+# Description: Uses two functions that allow the user to edit a draft and submit it into the model
 # Or save the draft and edit it later
 
 
@@ -11,7 +11,7 @@ class submit_draft:
 
     # If a review is in progress, you are allowed to edit the draft and submit it
     @staticmethod
-    def edit_draft(reviewID, feedback, status):
+    def edit_draft(reviewID, feedback, periodID, status):
         if reviewID is not None and status == "In Progress":
             Database.get_instance().execute(
                 'UPDATE SubmitReview '
