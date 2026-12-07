@@ -32,13 +32,13 @@ class submit_draft:
 
     # Allows the user to save the review as a draft
     @staticmethod
-    def save_draft(reviewID, reviewerID, employeeID, periodID, feedback):
+    def save_draft(reviewID, reviewerID, employeeID, periodID, feedback, reviewType):
         if reviewID is None:
 
             Database.get_instance().execute(
-            'INSERT INTO SubmitReview (reviewerID, employeeID, periodID, feedback, status) '
-            'VALUES (%s, %s, %s, %s, %s)',
-            (reviewerID, employeeID, periodID, feedback, "In Progress"))
+            'INSERT INTO SubmitReview (reviewerID, employeeID, periodID, feedback, status, reviewType, submissionDate) '
+            'VALUES (%s, %s, %s, %s, %s, %s, %s)',
+            (reviewerID, employeeID, periodID, feedback, "In Progress", reviewType, date.today()))
 
         else:
 

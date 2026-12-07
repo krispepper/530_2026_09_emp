@@ -28,10 +28,12 @@ def save_draft_page():
     employee_id = request.form.get('employeeID')
     feedback = request.form.get('feedback')
     reviewer_id = session.get('reviewerID')
+    reviewType = request.form.get('reviewType')
+
 
     if reviewer_id is None:
         return 'Please select your name on the login page first', 401
 
 
-    return submit_draft.save_draft(review_id, reviewer_id, employee_id, period_id, feedback)
+    return submit_draft.save_draft(review_id, reviewer_id, employee_id, period_id, feedback, reviewType)
 
