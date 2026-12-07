@@ -48,14 +48,35 @@ class ReviewExport:
         return review
 
     @staticmethod
+    def summary(exported_employees, skipped):
+        """User message after an export, e.g. "Export complete: 1 employee, 2 reviews" or
+        "Export complete: 15 employees (5 had no reviews)".
+
+        exported_employees: list of exported employee dicts (each with a reviews list).
+        skipped: int, how many selected employees had no submitted reviews.
+        Returns: str.
+        """
+        if len(exported_employees) == 1:
+            count = len(exported_employees[0]['reviews'])
+            message = f"Export complete: 1 employee, {count} review{'' if count == 1 else 's'}"
+        else:
+            message = f'Export complete: {len(exported_employees)} employees'
+        if skipped:
+            message += f' ({skipped} had no reviews)'
+        return message
+
+    @staticmethod
     def build(employee_ids, exported_by, now=None):
         """Build the export document.
 
         employee_ids: list of employee IDs, or None for all employees.
         exported_by: dict of the auditor running the export (firstName, lastName).
         now: datetime of the export (UTC); defaults to the current time.
-        Returns: dict in the interface specification's format.
-        Raises: ValueError if no employees are selected or an ID is unknown.
+        Returns: (document, message) - document is a dict in the interface specification's
+                 format with only the employees that have submitted reviews; message is the
+                 "Export complete: ..." text for the user.
+        Raises: ValueError if no employees are selected, an ID is unknown, or none of the
+                selected employees has a submitted review.
         """
         now = now or datetime.now(timezone.utc)
         employees = get_employees()
@@ -77,8 +98,12 @@ class ReviewExport:
                      for r in ReviewIntegrity.check_all()}
 
         exported_employees = []
+        skipped = 0
         for employee in employees:
             rows = ReviewVisibility.submitted_for_employee(employee['employeeID'])
+            if not rows:
+                skipped += 1  # only employees with submitted reviews go in the file
+                continue
             rows = sorted(rows, key=lambda row: (row['submissionDate'], row['reviewID']))
             # Only events the system really records: submissions and this export.
             audit_trail = [{'auditAction': 'Submitted', 'auditUser': row['reviewerName'],
@@ -95,10 +120,14 @@ class ReviewExport:
                 'auditTrail': audit_trail,
             })
 
-        return {
+        if not exported_employees:
+            raise ValueError('No reviews available to export')
+
+        document = {
             'exportId': 'EXP-' + now.strftime('%Y%m%d-%H%M%S'),
             'exportDate': export_date,
             'exportedBy': auditor,
             'exportType': export_type,
             'employees': exported_employees,
         }
+        return document, ReviewExport.summary(exported_employees, skipped)

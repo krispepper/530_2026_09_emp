@@ -33,6 +33,21 @@
 }
 
 .pending-role {
+    margin-left: 6px;
     color: var(--muted);
     font-size: 12px;
+}
+
+.review-status {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.review-status.pending {
+    color: #a33a2b;
+}
+
+.review-status.submitted {
+    color: var(--teal);
 }

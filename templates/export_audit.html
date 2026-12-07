@@ -34,12 +34,14 @@
                 </div>
             </section>
 
+            <!-- Filled in by export_audit.js after each export -->
+            <p id="exportMessage" role="status" hidden></p>
             {% if error %}
                 <p class="export-error" role="alert">{{ error }}</p>
             {% endif %}
 
             <section class="visibility-panel">
-                <form method="POST" action="/export-audit">
+                <form id="exportForm" method="POST" action="/export-audit">
                     <h2>Select employees</h2>
                     {% if employees %}
                         <ul class="export-list">
@@ -67,10 +69,12 @@
             <section class="feedback-panel">
                 <h2>What the file contains</h2>
                 <p>Each employee's submitted reviews with the review period, reviewer, date and the
-                   integrity check result (Verified or Tampered). Drafts are never exported.</p>
+                   integrity check result (Verified or Tampered). Drafts are never exported, and
+                   employees with no submitted reviews are left out of the file.</p>
                 <p>Confidential reviews show the reviewer as "Anonymous".</p>
             </section>
         </main>
     </div>
+    <script src="{{ url_for('static', filename='export_audit.js') }}" defer></script>
 </body>
 </html>
