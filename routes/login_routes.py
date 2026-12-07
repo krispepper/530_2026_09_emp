@@ -28,6 +28,7 @@ def login_successful():
     if employee and employee["role"] == role:
         
         session['reviewerID'] = employeeID
+        session['role'] = employee['role']
         return render_template("dashboard.html", employees = employees)
 
     else:
