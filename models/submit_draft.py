@@ -8,6 +8,17 @@ from models.db import Database
 
 class submit_draft:
 
+    @staticmethod
+    def display_draft(reviewerID):
+        message = Database.get_instance().query(
+            'SELECT reviewID, employeeID, periodID, feedback, reviewType '
+            'FROM SubmitReview '
+            'WHERE reviewerID = %s '
+            'AND status = %s ',
+            (reviewerID, "In Progress"))
+            
+        return message
+
 
     # If a review is in progress, you are allowed to edit the draft and submit it
     @staticmethod
