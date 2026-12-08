@@ -23,6 +23,7 @@ def _logged_in_auditor():
     return employee
 
 
+# Export page: the list of employees to tick, with Export selected / Export all buttons
 @export_bp.route('/export-audit')
 def export_page():
     _logged_in_auditor()
@@ -30,18 +31,24 @@ def export_page():
                            selected=[], error=None)
 
 
+# Export submit: builds the JSON file and sends it as a download, with the
+# "Export complete: ..." message in a header for the page to show
 @export_bp.route('/export-audit', methods=['POST'])
 def export_download():
     auditor = _logged_in_auditor()
     selected = request.form.getlist('employeeID')
     employee_ids = None if request.form.get('scope') == 'all' else selected
     try:
-        document = ReviewExport.build(employee_ids, auditor)
+        document, message = ReviewExport.build(employee_ids, auditor)
     except ValueError as error:
-        # Show the page again with the same boxes still ticked
+        # The page's script only needs the message; ticked boxes stay as they are
+        if request.headers.get('X-Requested-With') == 'fetch':
+            return str(error), 400
+        # Without the script: show the page again with the same boxes still ticked
         return render_template('export_audit.html', employees=get_employees(),
                                selected=selected, error=str(error)), 400
 
     filename = f"review-audit-{document['exportId']}.json"
     return Response(json.dumps(document, indent=2), mimetype='application/json',
-                    headers={'Content-Disposition': f'attachment; filename={filename}'})
+                    headers={'Content-Disposition': f'attachment; filename={filename}',
+                             'X-Export-Message': message})

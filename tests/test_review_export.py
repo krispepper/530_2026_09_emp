@@ -52,9 +52,15 @@ def employee_in(document, employee_id):
     return next(e for e in document['employees'] if e['employeeId'] == f'EMP-{employee_id}')
 
 
+def build(ids):
+    """The export document only (build also returns the user message)."""
+    return ReviewExport.build(ids, AUDITOR, now=NOW)[0]
+
+
 # Export document
 def test_single_export_follows_the_interface_spec():
-    document = ReviewExport.build(['10041'], AUDITOR, now=NOW)
+    document, message = ReviewExport.build(['10041'], AUDITOR, now=NOW)
+    assert message == 'Export complete: 1 employee, 2 reviews'
     assert document['exportId'] == 'EXP-20261206-143000'
     assert document['exportDate'] == '2026-12-06T14:30:00Z'
     assert document['exportedBy'] == 'Maaz Majeed'
@@ -68,45 +74,51 @@ def test_single_export_follows_the_interface_spec():
                                 'itemComment': 'Great teamwork'}]
 
 
-def test_export_type_selected_and_all():
-    assert ReviewExport.build(['10041', '10022'], AUDITOR, now=NOW)['exportType'] == 'Selected'
-    everyone = ReviewExport.build(None, AUDITOR, now=NOW)
-    assert everyone['exportType'] == 'All'
-    assert len(everyone['employees']) == len(EMPLOYEES)
+def test_export_several_employees():
+    document, message = ReviewExport.build(['10041', '10022'], AUDITOR, now=NOW)
+    assert document['exportType'] == 'Selected' and len(document['employees']) == 2
+    assert message == 'Export complete: 2 employees'
 
 
-def test_confidential_reviewer_is_anonymous_everywhere():
-    noah = employee_in(ReviewExport.build(['10041'], AUDITOR, now=NOW), 10041)
-    confidential = next(r for r in noah['reviews'] if r['cycleType'] == 'Confidential')
-    assert confidential['reviewerName'] == 'Anonymous'
+def test_export_all_leaves_out_employees_without_reviews():
+    document, message = ReviewExport.build(None, AUDITOR, now=NOW)
+    assert document['exportType'] == 'All'
+    assert [e['employeeId'] for e in document['employees']] == ['EMP-10022', 'EMP-10041']
+    assert message == 'Export complete: 2 employees (2 had no reviews)'
+
+
+def test_open_reviewer_is_named_and_confidential_is_anonymous():
+    noah = employee_in(build(['10041']), 10041)
+    by_type = {r['cycleType']: r['reviewerName'] for r in noah['reviews']}
+    assert by_type == {'Open': 'Emily Clark', 'Confidential': 'Anonymous'}
     submitted = [a for a in noah['auditTrail'] if a['auditAction'] == 'Submitted']
     assert [a['auditUser'] for a in submitted] == ['Emily Clark', 'Anonymous']
 
 
 def test_integrity_status_is_included():
-    olivia = employee_in(ReviewExport.build(['10022'], AUDITOR, now=NOW), 10022)
+    olivia = employee_in(build(['10022']), 10022)
     assert olivia['reviews'][0]['reviewStatus'] == 'Tampered'
-    noah = employee_in(ReviewExport.build(['10041'], AUDITOR, now=NOW), 10041)
+    noah = employee_in(build(['10041']), 10041)
     assert {r['reviewStatus'] for r in noah['reviews']} == {'Verified'}
 
 
 def test_review_hash_changes_when_the_review_changes():
-    review = employee_in(ReviewExport.build(['10041'], AUDITOR, now=NOW), 10041)['reviews'][0]
+    review = employee_in(build(['10041']), 10041)['reviews'][0]
     assert len(review['reviewHash']) == 64
     assert review['reviewHash'] == ReviewExport.export_hash(review, 'EMP-10041', 'Great teamwork')
     assert review['reviewHash'] != ReviewExport.export_hash(review, 'EMP-10041', 'Edited text')
 
 
 def test_audit_trail_has_only_real_events_and_ends_with_the_export():
-    trail = employee_in(ReviewExport.build(['10041'], AUDITOR, now=NOW), 10041)['auditTrail']
+    trail = employee_in(build(['10041']), 10041)['auditTrail']
     assert [a['auditAction'] for a in trail] == ['Submitted', 'Submitted', 'Exported']
     assert trail[-1] == {'auditAction': 'Exported', 'auditUser': 'Maaz Majeed',
                          'auditTimestamp': '2026-12-06T14:30:00Z'}
 
 
-def test_employee_without_reviews_is_still_exported():
-    emily = employee_in(ReviewExport.build(['10021'], AUDITOR, now=NOW), 10021)
-    assert emily['reviews'] == [] and emily['department'] is None
+def test_no_reviews_to_export_is_rejected():
+    with pytest.raises(ValueError, match='No reviews available to export'):
+        ReviewExport.build(['10021'], AUDITOR, now=NOW)  # Emily has no submitted reviews
 
 
 def test_no_selection_or_unknown_employee_is_rejected():
@@ -123,6 +135,7 @@ def client_as(monkeypatch, person):
     client = app.test_client()
     with client.session_transaction() as sess:
         sess['reviewerID'] = person['employeeID']
+        sess['role'] = person['role']
     return client
 
 
@@ -138,17 +151,26 @@ def test_only_auditors_can_export(monkeypatch):
     assert client.post('/export-audit', data={'scope': 'all'}).status_code == 403
 
 
+def test_only_auditors_see_the_export_option(monkeypatch):
+    monkeypatch.setattr('routes.login_routes.get_employees', lambda: EMPLOYEES)
+    manager_menu = client_as(monkeypatch, MANAGER).get('/dashboard').get_data(as_text=True)
+    auditor_menu = client_as(monkeypatch, AUDITOR).get('/dashboard').get_data(as_text=True)
+    assert 'href="/export-audit"' not in manager_menu
+    assert 'href="/export-audit"' in auditor_menu
+
+
 def test_auditor_sees_the_employee_list(monkeypatch):
     html = client_as(monkeypatch, AUDITOR).get('/export-audit').get_data(as_text=True)
     assert 'Noah Turner' in html and 'Export all employees' in html
 
 
-def test_export_selected_downloads_one_json_file(monkeypatch):
+def test_export_downloads_one_json_file_with_a_message(monkeypatch):
     response = client_as(monkeypatch, AUDITOR).post(
         '/export-audit', data={'scope': 'selected', 'employeeID': ['10041', '10022']})
     assert response.status_code == 200
     assert response.mimetype == 'application/json'
     assert response.headers['Content-Disposition'].startswith('attachment; filename=review-audit-EXP-')
+    assert response.headers['X-Export-Message'] == 'Export complete: 2 employees'
     document = json.loads(response.get_data(as_text=True))
     assert document['exportType'] == 'Selected' and len(document['employees']) == 2
 
@@ -157,6 +179,15 @@ def test_export_all_ignores_ticked_boxes(monkeypatch):
     response = client_as(monkeypatch, AUDITOR).post(
         '/export-audit', data={'scope': 'all', 'employeeID': '10041'})
     assert json.loads(response.get_data(as_text=True))['exportType'] == 'All'
+
+
+def test_no_reviews_shows_message_and_no_file(monkeypatch):
+    response = client_as(monkeypatch, AUDITOR).post(
+        '/export-audit', data={'scope': 'selected', 'employeeID': '10021'},
+        headers={'X-Requested-With': 'fetch'})
+    assert response.status_code == 400
+    assert response.get_data(as_text=True) == 'No reviews available to export'
+    assert 'Content-Disposition' not in response.headers
 
 
 def test_nothing_selected_shows_error_and_keeps_the_form(monkeypatch):
