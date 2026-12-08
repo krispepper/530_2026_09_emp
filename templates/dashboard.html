@@ -47,12 +47,14 @@
     <nav class="sidebar" aria-label="Main navigation">
       <a class="active" href="#top">Dashboard</a>
       <a href="/periods">Review periods</a>
-      <a href="/pending-reviews">Pending reviews</a>
+      <a href="/pending-reviews">Review deadlines</a>
       <a href="/feedback">My feedback</a>
       <a href="/submit-reviews">Submit a Review</a>
       <a href="/employee-reviews">Submitted reviews</a>
       <a href="/feedback-given">Feedback I Gave</a>
+      {% if session.get('role') == 'Auditor' %}
       <a href="/export-audit">Export review audit</a>
+      {% endif %}
       {% if session.get('role') == 'Admin'%}
            <a href="/integrity">Integrity Check</a>
       {% endif %}

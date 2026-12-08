@@ -42,3 +42,14 @@
     color: #a33a2b;
     font-size: 14px;
 }
+
+.export-success {
+    margin: 0 0 16px;
+    padding: 12px 15px;
+    border: 1px solid #b7d3d8;
+    border-radius: 9px;
+    background: var(--teal-light);
+    color: var(--teal);
+    font-size: 14px;
+    font-weight: 700;
+}
