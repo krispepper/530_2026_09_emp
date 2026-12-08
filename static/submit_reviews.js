@@ -10,6 +10,7 @@ const notice = document.getElementById("notice");
 const statusInput = document.getElementById("status");
 const submitButton = document.getElementById("submitButton");
 const deleteButton = document.getElementById("deleteButton");
+const saveDraftButton = document.getElementById("saveDraftButton");
 
 //Display a notice message to the user
 function showNotice(message, type = "success") {
@@ -80,6 +81,42 @@ reviewForm.addEventListener("submit", async function (event) {
     } finally {
         submitButton.disabled = false;
         updateReviewType();
+    }
+});
+
+// Save review as a draft
+saveDraftButton.addEventListener("click", async function () {
+
+    if (!reviewForm.reportValidity()) {
+        return;
+    }
+
+    statusInput.value = "In Progress";
+    saveDraftButton.disabled = true;
+    saveDraftButton.textContent = "Saving...";
+
+    try {
+        const response = await fetch("/save-draft", {
+            method: "POST",
+            body: new FormData(reviewForm)
+        });
+
+        const message = await response.text();
+
+        if (!response.ok || message.toLowerCase().includes("cannot")) {
+            throw new Error(message || "Unable to save draft.");
+        }
+
+        showNotice(message || "Draft saved.");
+
+    } catch (error) {
+        showNotice(
+            error.message || "Unable to save draft. Please try again.",
+            "error"
+        );
+    } finally {
+        saveDraftButton.disabled = false;
+        saveDraftButton.textContent = "Save Draft";
     }
 });
 
