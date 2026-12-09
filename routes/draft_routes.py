@@ -7,7 +7,7 @@ from models.submit_draft import submit_draft
 submit_draft_bp = Blueprint('submit_draft', __name__)
 
 
-@submit_draft_bp.route('/display-draft', methods = ['POST'])
+@submit_draft_bp.route('/display-draft', methods = ['GET'])
 def display_draft_page():
 
     reviewer_id = session.get('reviewerID')
