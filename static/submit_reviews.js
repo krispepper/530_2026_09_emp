@@ -10,7 +10,8 @@ const notice = document.getElementById("notice");
 const statusInput = document.getElementById("status");
 const submitButton = document.getElementById("submitButton");
 const deleteButton = document.getElementById("deleteButton");
-const saveDraftButton = document.getElementById("saveDraftButton");
+const draftButton = document.getElementById("draftButton");
+const reviewInput = document.getElementById("reviewID");
 
 //Display a notice message to the user
 function showNotice(message, type = "success") {
@@ -51,29 +52,41 @@ reviewForm.addEventListener("submit", async function (event) {
 
     const isConfidential = reviewType.value === "confidential";
 
+    const previousStatus = statusInput.value;
 
     statusInput.value = "Submitted";
     submitButton.disabled = true;
     submitButton.textContent = "Submitting...";
 
     try {
-        const response = await fetch(reviewForm.action, {
+        const submitURL = reviewInput.value ? "/edit-draft" : reviewForm.action;
+
+        const response = await fetch(submitURL, {
             method: "POST",
             body: new FormData(reviewForm)
         });
 
-        const message = await response.text();
+        const result = await response.text();
 
         if (!response.ok) {
-            throw new Error(message || "The review could not be submitted.");
+            throw new Error(result.message || "The review could not be submitted.");
         }
 
-        showNotice(message || "Review was submitted.");
+        const successMessage = message || (isConfidential
+            ? "Confidential review submitted successfully."
+            : "Open review submitted successfully."
+        );
+
+        showNotice(successMessage);
+        
         statusInput.value = "Submitted";
+
         reviewForm.reset();
         updateReviewType();
+
     } catch (error) {
-        statusInput.value = "In Progress";
+        statusInput.value = previousStatus;
+
         showNotice(
             error.message || "Unable to submit the review. Please try again.",
             "error"
@@ -85,15 +98,15 @@ reviewForm.addEventListener("submit", async function (event) {
 });
 
 // Save review as a draft
-saveDraftButton.addEventListener("click", async function () {
+draftButton.addEventListener("click", async function () {
 
     if (!reviewForm.reportValidity()) {
         return;
     }
 
-    statusInput.value = "In Progress";
-    saveDraftButton.disabled = true;
-    saveDraftButton.textContent = "Saving...";
+    statusInput.value = "Draft";
+    draftButton.disabled = true;
+    draftButton.textContent = "Saving...";
 
     try {
         const response = await fetch("/save-draft", {
@@ -101,13 +114,15 @@ saveDraftButton.addEventListener("click", async function () {
             body: new FormData(reviewForm)
         });
 
-        const message = await response.text();
+        const result = await response.text();
 
-        if (!response.ok || message.toLowerCase().includes("cannot")) {
-            throw new Error(message || "Unable to save draft.");
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to save draft.");
         }
 
-        showNotice(message || "Draft saved.");
+        reviewInput.value = result.reviewID;
+
+        showNotice(result.message || "Draft saved.");
 
     } catch (error) {
         showNotice(
@@ -115,8 +130,8 @@ saveDraftButton.addEventListener("click", async function () {
             "error"
         );
     } finally {
-        saveDraftButton.disabled = false;
-        saveDraftButton.textContent = "Save Draft";
+        draftButton.disabled = false;
+        draftButton.textContent = "Save Draft";
     }
 });
 
@@ -132,3 +147,6 @@ deleteButton.addEventListener("click", function () {
 });
 
 updateReviewType();
+
+/* AI-assisted: Used ChatGPT for help creating the Save Draft feature, including saving the review information and 
+keeping track of the draft ID. Reviewed and added to the application */

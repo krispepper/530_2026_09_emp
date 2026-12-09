@@ -149,3 +149,87 @@
         text-align: center;
     }
 }
+
+/* My Drafts page */
+
+.draft-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.draft-card {
+    padding: 22px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.draft-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.draft-header h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.draft-status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: var(--teal-light);
+    color: var(--teal);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.draft-card p {
+    margin: 8px 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.draft-card p strong {
+    color: var(--text);
+}
+
+.draft-feedback {
+    padding: 12px;
+    background: #f7f9fa;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text) !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.draft-card .form-buttons {
+    margin-top: 16px;
+}
+
+.empty-drafts {
+    padding: 28px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--muted);
+    text-align: center;
+}
+
+.empty-drafts h2 {
+    color: var(--text);
+    margin-bottom: 10px;
+}
+
+@media (max-width: 760px) {
+    .draft-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,109 @@
+<!-- Purpose: Display saved performance review drafts so reviewers can resume editing them.
+     Author: Cynthia Luizia -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Drafts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='submit_reviews.css') }}">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">Employee Review Portal</div>
+        <a class="manage-link" href="/dashboard">← Back to dashboard</a>
+    </header>
+
+    <div class="layout">
+        <nav class="sidebar" aria-label="Main navigation">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/periods">Review periods</a>
+            <a href="/feedback">My Feedback</a>
+            <a href="/submit-reviews">Submit a review</a>
+            <a href="/employee-reviews">Submitted reviews</a>
+            <a href="/feedback-given">Feedback I Gave</a>
+            <a class="active" href="/display-draft">My Drafts</a>
+        </nav>
+
+        <main>
+            <section class="welcome">
+                <div>
+                    <h1>My Drafts</h1>
+                    <p class="subtitle">
+                        View your saved reviews and continue where you left off.
+                    </p>
+                </div>
+            </section>
+
+            <section class="review-form-card">
+
+               {% set drafts = draft %}
+
+                {% if drafts %}
+                    <div class="draft-list">
+
+                        {% for draft in drafts %}
+                            <article class="draft-card">
+
+                                <div class="draft-header">
+                                    <h2>
+                                        Review for {{ draft.employeeName or draft.employeeID }}
+                                    </h2>
+
+                                    <span class="draft-status">
+                                        Draft
+                                    </span>
+                                </div>
+
+                                <p>
+                                    <strong>Review period:</strong>
+                                    {{ draft.periodName or draft.periodID }}
+                                </p>
+
+                                <p>
+                                    <strong>Review type:</strong>
+                                    {{ draft.reviewType }}
+                                </p>
+
+                                <p>
+                                    <strong>Feedback:</strong>
+                                </p>
+
+                                <p class="draft-feedback">
+                                    {{ draft.feedback or "No feedback entered yet." }}
+                                </p>
+
+                                <div class="form-buttons">
+                                    <a class="review-action"
+                                       href="/submit-reviews?reviewID={{ draft.reviewID }}">
+                                        Continue Editing
+                                    </a>
+                                </div>
+
+                            </article>
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+                    <div class="empty-drafts">
+                        <h2>No saved drafts yet</h2>
+                        <p>
+                            Reviews you save as drafts will appear here.
+                        </p>
+
+                        <a class="review-action" href="/submit-reviews">
+                            Start a Review
+                        </a>
+                    </div>
+                {% endif %}
+
+            </section>
+        </main>
+    </div>
+</body>
+</html>
+<!-- AI assistance was used to help implement the Jinja template syntax. -->
