@@ -1,12 +1,12 @@
-<!-- Purpose: "Pending reviews" page - the reviews the logged-in user still has to submit,
-     grouped by review period, with the time left before each deadline.
+<!-- Purpose: "Review deadlines" page - the reviews assigned to the logged-in user in each review
+     period, the status of each review (Pending or Submitted) and the time left before the deadline.
      Author: Maaz Majeed -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pending Reviews</title>
+    <title>Review Deadlines</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='review_visibility.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='pending_reviews.css') }}">
@@ -20,7 +20,7 @@
         <nav class="sidebar" aria-label="Main navigation">
             <a href="/dashboard">Dashboard</a>
             <a href="/periods">Review periods</a>
-            <a class="active" href="/pending-reviews">Pending reviews</a>
+            <a class="active" href="/pending-reviews">Review deadlines</a>
             <a href="/submit-reviews">Submit a review</a>
             <a href="/feedback-given">Feedback I Gave</a>
         </nav>
@@ -28,17 +28,15 @@
         <main>
             <section class="welcome">
                 <div>
-                    <h1>Pending reviews</h1>
+                    <h1>Review deadlines</h1>
                     <p class="subtitle">
-                        Reviews you still need to submit before each review period's deadline.
+                        The reviews assigned to you in each review period, their status and the deadline to submit them.
                     </p>
                 </div>
             </section>
 
             {% if not writes_reviews %}
-                <div class="empty-state">
-                    {{ employee.role }}s do not write performance reviews, so you have no pending reviews.
-                </div>
+                <div class="empty-state">No Reviews Assigned</div>
             {% else %}
                 <section class="visibility-panel">
                     <form method="GET" action="/pending-reviews" class="employee-filter">
@@ -52,7 +50,7 @@
                             </option>
                             {% endfor %}
                         </select>
-                        <button type="submit" class="review-action">Show pending reviews</button>
+                        <button type="submit" class="review-action">Show reviews</button>
                     </form>
                 </section>
 
@@ -69,25 +67,28 @@
                                 <span class="tag">{{ 'Confidential' if period.isConfidential else 'Open' }}</span>
                             </div>
                             <p><strong>Start date:</strong> {{ period.startDate }}</p>
-                            <p><strong>Deadline:</strong> {{ period.deadlineDate }}</p>
+                            <p><strong>Due date:</strong> {{ period.deadlineDate }}</p>
                             <p class="deadline-status{% if period.status == 'Missed' %} missed{% endif %}">
                                 {{ period.status }}
                             </p>
 
-                            {% if period.pending %}
+                            {% if period.reviews %}
                                 <ul class="pending-list">
-                                    {% for person in period.pending %}
+                                    {% for review in period.reviews %}
                                     <li>
-                                        <span>{{ person.employeeName }}</span>
-                                        <span class="pending-role">{{ person.role }}</span>
+                                        <span>{{ review.employeeName }}
+                                            <span class="pending-role">{{ review.role }}</span></span>
+                                        <span class="review-status {{ review.status|lower }}">
+                                            {{ review.status }}{% if review.submittedOn %} on {{ review.submittedOn }}{% endif %}
+                                        </span>
                                     </li>
                                     {% endfor %}
                                 </ul>
-                                {% if period.status != 'Missed' and period.status != 'Not open yet' %}
+                                {% if period.pendingCount and period.status not in ('Missed', 'Not open yet') %}
                                     <a class="review-action" href="/submit-reviews">Submit a review</a>
                                 {% endif %}
                             {% else %}
-                                <div class="review-feedback">All reviews submitted for this period.</div>
+                                <div class="review-feedback">No Reviews Assigned</div>
                             {% endif %}
                         </article>
                         {% endfor %}
@@ -95,7 +96,7 @@
                 {% elif selected_period %}
                     <div class="empty-state">Review period not found.</div>
                 {% else %}
-                    <div class="empty-state">You have no pending reviews. No review period is open.</div>
+                    <div class="empty-state">No Reviews Assigned</div>
                 {% endif %}
             {% endif %}
         </main>

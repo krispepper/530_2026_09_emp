@@ -1,5 +1,6 @@
-# Purpose: "Pending reviews" page - shows the logged-in user the reviews they still have to
-# submit before each review period's deadline (controller only, no SQL here).
+# Purpose: "Review deadlines" page - shows the logged-in user the reviews assigned to them in
+# each review period, their status (Pending or Submitted) and the deadline
+# (controller only, no SQL here).
 # Author: Maaz Majeed
 from flask import Blueprint, abort, render_template, request, session
 from models.employee import get_employeesID
@@ -9,6 +10,8 @@ from models.review_period import ReviewPeriod
 deadline_bp = Blueprint('deadline', __name__)
 
 
+# Review deadlines page: every period up to its deadline (or one chosen period), with the
+# status of each assigned review and the time left
 @deadline_bp.route('/pending-reviews')
 def pending_reviews():
     reviewer_id = session.get('reviewerID')
@@ -24,7 +27,7 @@ def pending_reviews():
     writes_reviews = employee['role'] in REVIEW_ROLES
     periods = (PendingReviews.for_reviewer(reviewer_id, selected_period)
                if writes_reviews else [])
-    total_pending = sum(len(period['pending']) for period in periods)
+    total_pending = sum(period['pendingCount'] for period in periods)
     return render_template('pending_reviews.html', employee=employee,
                            all_periods=ReviewPeriod.get_all(),
                            selected_period=selected_period, periods=periods,
