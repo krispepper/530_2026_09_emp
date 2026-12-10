@@ -12,6 +12,7 @@ const submitButton = document.getElementById("submitButton");
 const deleteButton = document.getElementById("deleteButton");
 const draftButton = document.getElementById("draftButton");
 const reviewInput = document.getElementById("reviewID");
+const draftNote = document.getElementById("draftNote");
 
 //Display a notice message to the user
 function showNotice(message, type = "success") {
@@ -66,22 +67,27 @@ reviewForm.addEventListener("submit", async function (event) {
             body: new FormData(reviewForm)
         });
 
-        const result = await response.text();
+        // The server answers with plain text, e.g. "Submitted" or "Review was submitted"
+        const message = await response.text();
 
         if (!response.ok) {
-            throw new Error(result.message || "The review could not be submitted.");
+            throw new Error(message || "The review could not be submitted.");
         }
 
-        const successMessage = message || (isConfidential
-            ? "Confidential review submitted successfully."
-            : "Open review submitted successfully."
-        );
+        const successMessage = message === "Submitted"
+            ? (isConfidential
+                ? "Confidential review submitted successfully."
+                : "Open review submitted successfully.")
+            : message;
 
         showNotice(successMessage);
-        
+
         statusInput.value = "Submitted";
 
         reviewForm.reset();
+        // The submitted draft is finished, so the next review starts as a new one
+        reviewInput.value = "";
+        if (draftNote) draftNote.hidden = true;
         updateReviewType();
 
     } catch (error) {
@@ -114,12 +120,14 @@ draftButton.addEventListener("click", async function () {
             body: new FormData(reviewForm)
         });
 
-        const result = await response.text();
+        // The server answers with JSON: { message, reviewID }
+        const result = await response.json().catch(() => ({}));
 
         if (!response.ok) {
             throw new Error(result.message || "Unable to save draft.");
         }
 
+        // Keep the draft's ID so the next Save updates the same draft and Submit submits it
         reviewInput.value = result.reviewID;
 
         showNotice(result.message || "Draft saved.");

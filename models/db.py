@@ -72,3 +72,17 @@ class Database:
         count = cursor.rowcount
         cursor.close()
         return count
+
+    def insert(self, sql, params=None):
+        """Run an INSERT and commit.
+
+        sql: INSERT string with %s placeholders. params: tuple of values (optional).
+        Returns: int, the AUTO_INCREMENT id of the new row.
+        """
+        self._conn.ping(reconnect=True)
+        cursor = self._conn.cursor()
+        cursor.execute(sql, params or ())
+        self._conn.commit()
+        new_id = cursor.lastrowid
+        cursor.close()
+        return new_id
