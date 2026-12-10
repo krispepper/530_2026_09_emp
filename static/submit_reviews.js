@@ -10,6 +10,9 @@ const notice = document.getElementById("notice");
 const statusInput = document.getElementById("status");
 const submitButton = document.getElementById("submitButton");
 const deleteButton = document.getElementById("deleteButton");
+const draftButton = document.getElementById("draftButton");
+const reviewInput = document.getElementById("reviewID");
+const draftNote = document.getElementById("draftNote");
 
 //Display a notice message to the user
 function showNotice(message, type = "success") {
@@ -50,29 +53,46 @@ reviewForm.addEventListener("submit", async function (event) {
 
     const isConfidential = reviewType.value === "confidential";
 
+    const previousStatus = statusInput.value;
 
     statusInput.value = "Submitted";
     submitButton.disabled = true;
     submitButton.textContent = "Submitting...";
 
     try {
-        const response = await fetch(reviewForm.action, {
+        const submitURL = reviewInput.value ? "/edit-draft" : reviewForm.action;
+
+        const response = await fetch(submitURL, {
             method: "POST",
             body: new FormData(reviewForm)
         });
 
+        // The server answers with plain text, e.g. "Submitted" or "Review was submitted"
         const message = await response.text();
 
         if (!response.ok) {
             throw new Error(message || "The review could not be submitted.");
         }
 
-        showNotice(message || "Review was submitted.");
+        const successMessage = message === "Submitted"
+            ? (isConfidential
+                ? "Confidential review submitted successfully."
+                : "Open review submitted successfully.")
+            : message;
+
+        showNotice(successMessage);
+
         statusInput.value = "Submitted";
+
         reviewForm.reset();
+        // The submitted draft is finished, so the next review starts as a new one
+        reviewInput.value = "";
+        if (draftNote) draftNote.hidden = true;
         updateReviewType();
+
     } catch (error) {
-        statusInput.value = "In Progress";
+        statusInput.value = previousStatus;
+
         showNotice(
             error.message || "Unable to submit the review. Please try again.",
             "error"
@@ -80,6 +100,46 @@ reviewForm.addEventListener("submit", async function (event) {
     } finally {
         submitButton.disabled = false;
         updateReviewType();
+    }
+});
+
+// Save review as a draft
+draftButton.addEventListener("click", async function () {
+
+    if (!reviewForm.reportValidity()) {
+        return;
+    }
+
+    statusInput.value = "Draft";
+    draftButton.disabled = true;
+    draftButton.textContent = "Saving...";
+
+    try {
+        const response = await fetch("/save-draft", {
+            method: "POST",
+            body: new FormData(reviewForm)
+        });
+
+        // The server answers with JSON: { message, reviewID }
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to save draft.");
+        }
+
+        // Keep the draft's ID so the next Save updates the same draft and Submit submits it
+        reviewInput.value = result.reviewID;
+
+        showNotice(result.message || "Draft saved.");
+
+    } catch (error) {
+        showNotice(
+            error.message || "Unable to save draft. Please try again.",
+            "error"
+        );
+    } finally {
+        draftButton.disabled = false;
+        draftButton.textContent = "Save Draft";
     }
 });
 
@@ -95,3 +155,6 @@ deleteButton.addEventListener("click", function () {
 });
 
 updateReviewType();
+
+/* AI-assisted: Used ChatGPT for help creating the Save Draft feature, including saving the review information and 
+keeping track of the draft ID. Reviewed and added to the application */

@@ -21,10 +21,11 @@
         <nav class="sidebar" aria-label="Main navigation">
             <a href="/dashboard">Dashboard</a>
             <a href="/periods">Review periods</a>
-            <a href="/feedback">My feedback</a>
+            <a href="/feedback">My Feedback</a>
             <a class="active" href="/submit-reviews">Submit a review</a>
             <a href="/employee-reviews">Submitted reviews</a>
             <a href="/feedback-given">Feedback I Gave</a>
+            <a href="/display-draft">My Drafts</a>
         </nav>
 
         <main>
@@ -38,8 +39,12 @@
             <section class="review-form-card">
                 <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
+                {% if draft %}
+                <p class="privacy-note" id="draftNote">You are editing a saved draft. Status: Draft</p>
+                {% endif %}
                 <form id="reviewForm" method="POST" action="/submitOpen">
-                    <input type="hidden" id="reviewID" name="reviewID" value="">
+                    <!-- Filled when a saved draft is reopened from My Drafts, or after Save draft -->
+                    <input type="hidden" id="reviewID" name="reviewID" value="{{ draft.reviewID if draft else '' }}">
                     <input type="hidden" id="status" name="status" value="In Progress">
 
                     <div class="form-field">
@@ -47,7 +52,8 @@
                         <select id="employeeID" name="employeeID" required>
                             <option value="">Select an employee</option>
                             {% for employee in employees %}
-                            <option value="{{ employee.employeeID }}">
+                            <option value="{{ employee.employeeID }}"
+                                    {% if draft and draft.employeeID == employee.employeeID %}selected{% endif %}>
                                 {{ employee.firstName }} {{ employee.lastName }}
                             </option>
                             {% endfor %}
@@ -60,7 +66,8 @@
                             <option value="">Select a review period</option>
                             {% for period in periods %}
                             <option value="{{ period.period_id }}"
-                                    data-confidential="{{ 'true' if period.is_confidential else 'false' }}">
+                                    data-confidential="{{ 'true' if period.is_confidential else 'false' }}"
+                                    {% if draft and draft.periodID == period.period_id %}selected{% endif %}>
                                 {{ period.period_name }}
                             </option>
                             {% endfor %}
@@ -72,7 +79,8 @@
                         <label for="reviewType">Review type</label>
                         <select id="reviewType" name="reviewType" required>
                             <option value="open">Open review</option>
-                            <option value="confidential">Confidential review</option>
+                            <option value="confidential"
+                                    {% if draft and draft.reviewType == 'confidential' %}selected{% endif %}>Confidential review</option>
                         </select>
                     </div>
 
@@ -83,12 +91,13 @@
                     <div class="form-field">
                         <label for="feedback">Performance feedback</label>
                         <textarea id="feedback" name="feedback" rows="8"
-                                  placeholder="Write your performance feedback here..." required></textarea>
+                                  placeholder="Write your performance feedback here..." required>{{ draft.feedback if draft else '' }}</textarea>
                     </div>
 
                     <div class="form-buttons">
                         <button class="review-action" type="submit" id="submitButton">Submit review</button>
                         <button class="secondary-button" type="button" id="deleteButton">Clear draft</button>
+                        <button class="secondary-button" type="button" id="draftButton">Save draft</button>
                         <a class="cancel-link" href="/dashboard">Cancel</a>
                     </div>
                 </form>

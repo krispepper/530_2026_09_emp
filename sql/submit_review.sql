@@ -1,3 +1,7 @@
+-- Author: Branson Jamanram
+-- Description: Creates a SubmitReview table that allows users to input their review
+-- Based on their employee information or information entered
+
 CREATE TABLE SubmitReview(
 	`reviewID` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     `reviewerID` INT NOT NULL,
